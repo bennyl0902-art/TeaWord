@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>茶界</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans TC',sans-serif;background:#faf8f5;color:#333;font-size:14px}
+.header{background:linear-gradient(rgba(60,100,50,0.7),rgba(70,110,55,0.75)),url('https://images.unsplash.com/photo-1556881286-fc6915169721?w=1200&q=80') center/cover;color:#fff;padding:28px 15px;text-align:center}
+.header h1{font-size:1.9em;margin-bottom:6px;text-shadow:2px 2px 4px rgba(0,0,0,0.3)}
+.header p{opacity:0.95;text-shadow:1px 1px 2px rgba(0,0,0,0.3)}
+.main-nav{background:#5a8f4a;padding:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.main-nav-btn{padding:9px 18px;border:none;border-radius:22px;cursor:pointer;background:rgba(255,255,255,0.2);color:#fff;font-size:.88em;font-weight:bold}
+.main-nav-btn:hover,.main-nav-btn.active{background:#fff;color:#4a7c3a}
+.container{max-width:1200px;margin:0 auto;padding:12px}
+.filter-section{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.filter-group{margin-bottom:10px}
+.filter-group:last-child{margin-bottom:0}
+.filter-label{font-size:.75em;color:#666;margin-bottom:6px;font-weight:bold}
+.filter-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{padding:5px 12px;border-radius:15px;font-size:.75em;cursor:pointer;border:1px solid #ddd;background:#fff;transition:.2s}
+.tag:hover{border-color:#5a8f4a}
+.tag.active{background:#5a8f4a;border-color:#5a8f4a;color:#fff}
+.tag-region.active{background:#1976d2;border-color:#1976d2}
+.tag-type.active{background:#5a8f4a;border-color:#5a8f4a}
+.tag-feature.active{background:#8e44ad;border-color:#8e44ad}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:#fff;padding:12px;border-radius:10px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.stat-num{font-size:1.6em;color:#5a8f4a;font-weight:bold}
+.stat-label{font-size:.7em;color:#666}
+.search{width:100%;padding:11px 15px;border:2px solid #ddd;border-radius:22px;margin-bottom:12px;font-size:.9em;background:#fff}
+.search:focus{border-color:#5a8f4a;outline:none}
+.section{display:none}.section.active{display:block}
+.title{font-size:1.2em;color:#4a7c3a;margin:12px 0 10px;padding-bottom:5px;border-bottom:2px solid #c9a86c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.card h3{color:#4a7c3a;margin-bottom:6px;font-size:.98em}
+.badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:.62em;margin-right:4px;margin-bottom:4px}
+.b-green{background:#e8f5e9;color:#2e7d32}
+.b-white{background:#f5f5f5;color:#666}
+.b-yellow{background:#fffde7;color:#f9a825}
+.b-oolong{background:#fff3e0;color:#e65100}
+.b-red{background:#ffebee;color:#c62828}
+.b-black{background:#efebe9;color:#4e342e}
+.b-herbal{background:#f3e5f5;color:#7b1fa2}
+.b-flower{background:#fce4ec;color:#c2185b}
+.b-nocaff{background:#e3f2fd;color:#1565c0}
+.b-temp{background:#fff8e1;color:#ff8f00}
+.b-region{background:#e3f2fd;color:#1565c0}
+.info{font-size:.73em;color:#666;margin-top:6px}
+.info p{margin:3px 0}
+.cb{height:5px;background:#e0e0e0;border-radius:3px;margin-top:4px}
+.cf{height:100%;border-radius:3px}
+.ch{background:#e53935}.cm{background:#fbc02d}.cl{background:#7cb342}.cz{background:#43a047}
+.sub-nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sub-nav-btn{padding:7px 15px;border:2px solid #5a8f4a;border-radius:20px;cursor:pointer;background:#fff;color:#5a8f4a;font-size:.82em}
+.sub-nav-btn:hover,.sub-nav-btn.active{background:#5a8f4a;color:#fff}
+.rank{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:.84em}
+.rn{min-width:30px;height:30px;background:#5a8f4a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78em;margin-right:12px}
+.rn-gold{background:#ffd700;color:#333}
+.rn-silver{background:#bdbdbd;color:#333}
+.rn-bronze{background:#cd7f32;color:#fff}
+.ri{flex:1}.rm{font-weight:bold;color:#4a7c3a}
+.info-box{background:#e8f5e9;border-radius:10px;padding:14px;margin-bottom:12px;font-size:.84em;line-height:1.6}
+.info-box h4{color:#4a7c3a;margin-bottom:8px}
+.ferm-card{background:#fff;border-radius:10px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ferm-card h3{color:#4a7c3a;margin-bottom:8px;font-size:1.02em}
+.ferm-card .level{display:inline-block;padding:3px 12px;border-radius:15px;font-size:.76em;color:#fff;margin-right:8px}
+.ferm-0{background:#66bb6a}.ferm-20{background:#9ccc65}.ferm-50{background:#ffb300}.ferm-100{background:#6d4c41}
+.ferm-card p{font-size:.84em;margin:5px 0;line-height:1.5}
+.ferm-card ul{font-size:.8em;margin:8px 0 8px 20px}
+.ferm-bar{height:22px;background:linear-gradient(to right,#66bb6a,#9ccc65,#d4e157,#ffee58,#ffb300,#6d4c41);border-radius:11px;margin:15px 0}
+.ferm-labels{display:flex;justify-content:space-between;font-size:.72em;color:#666}
+.culture{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.05);margin-bottom:10px}
+.culture-h{background:#5a8f4a;color:#fff;padding:12px}
+.culture-b{padding:12px;font-size:.84em}
+.world-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.world-card h3{color:#4a7c3a;margin-bottom:6px;font-size:.92em}
+.world-card p{font-size:.78em;line-height:1.6}
+.footer{text-align:center;padding:18px;background:linear-gradient(rgba(60,100,50,0.75),rgba(70,110,55,0.8)),url('https://images.unsplash.com/photo-1556881286-fc6915169721?w=1200&q=80') center/cover;color:#fff;margin-top:15px;font-size:.82em}
+.result-count{font-size:.82em;color:#666;margin-bottom:10px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="header"><h1>🍵 茶界 Tea World</h1><p>全球茶葉完整知識庫</p></header>
+<nav class="main-nav">
+<button class="main-nav-btn active" onclick="showPage('tea')">🍃 茶葉庫</button>
+<button class="main-nav-btn" onclick="showPage('rank')">📊 排行榜</button>
+<button class="main-nav-btn" onclick="showPage('learn')">📚 知識科普</button>
+<button class="main-nav-btn" onclick="showPage('culture')">🎎 茶文化</button>
+</nav>
+<div class="container">
+
+<section id="page-tea" class="section active">
+<div class="stats"><div class="stat"><div class="stat-num" id="t1">0</div><div class="stat-label">茶類總數</div></div><div class="stat"><div class="stat-num">11</div><div class="stat-label">國家地區</div></div><div class="stat"><div class="stat-num" id="t2">0</div><div class="stat-label">無咖啡因</div></div></div>
+<input type="text" class="search" id="s" placeholder="🔍 搜尋茶名、產地、風味..." oninput="filterTea()">
+<div class="filter-section">
+<div class="filter-group">
+<div class="filter-label">🌍 產地</div>
+<div class="filter-tags" id="regionTags"></div>
+</div>
+<div class="filter-group">
+<div class="filter-label">🍃 茶類</div>
+<div class="filter-tags" id="typeTags"></div>
+</div>
+<div class="filter-group">
+<div class="filter-label">✨ 特性</div>
+<div class="filter-tags" id="featureTags"></div>
+</div>
+</div>
+<div class="result-count" id="resultCount"></div>
+<div class="grid" id="teaGrid"></div>
+</section>
+
+<section id="page-rank" class="section">
+<div class="sub-nav">
+<button class="sub-nav-btn active" onclick="showRank('caff',this)">☕ 咖啡因排行</button>
+<button class="sub-nav-btn" onclick="showRank('throat',this)">💬 護喉排行</button>
+<button class="sub-nav-btn" onclick="showRank('ferm',this)">🍃 發酵程度</button>
+</div>
+<div id="rankContent"></div>
+</section>
+
+<section id="page-learn" class="section">
+<div class="sub-nav">
+<button class="sub-nav-btn active" onclick="showLearn('ferm',this)">🔬 發酵科普</button>
+<button class="sub-nav-btn" onclick="showLearn('brew',this)">🌡 沖泡指南</button>
+<button class="sub-nav-btn" onclick="showLearn('world',this)">🌍 產區地圖</button>
+</div>
+<div id="learnContent"></div>
+</section>
+
+<section id="page-culture" class="section">
+<h2 class="title">🎎 世界茶文化</h2>
+<div id="cultureContent"></div>
+</section>
+
+</div>
+<footer class="footer">🍵 茶界 | 願每一杯茶都能帶給你片刻寧靜</footer>
+<script>
+var D=[
+["西湖龍井","浙江","綠茶",35,"med","板栗香、豆香","80-85",0,["中國"]],
+["碧螺春","江蘇","綠茶",35,"med","花果香、鮮爽","75-80",0,["中國"]],
+["黃山毛峰","安徽","綠茶",30,"med","蘭花香、清甜","80-85",0,["中國"]],
+["太平猴魁","安徽","綠茶",30,"med","蘭香、扁直大葉","85-90",0,["中國"]],
+["六安瓜片","安徽","綠茶",30,"med","栗香、無芽無梗","80-85",0,["中國"]],
+["信陽毛尖","河南","綠茶",35,"med","嫩香、細直多毫","75-80",0,["中國"]],
+["竹葉青","四川","綠茶",28,"low","清香、鮮嫩","80-85",0,["中國"],["護喉"]],
+["安吉白茶","浙江","綠茶",25,"low","清甜、氨基酸高","80-85",0,["中國"],["護喉"]],
+["恩施玉露","湖北","綠茶",35,"med","蒸青、海苔香","70-75",0,["中國"]],
+["白毫銀針","福建","白茶",20,"low","毫香蜜韻、全芽","85-90",5,["中國"],["護喉"]],
+["白牡丹","福建","白茶",25,"low","花香果香、清甜","90-95",10,["中國"],["護喉"]],
+["壽眉","福建","白茶",25,"low","棗香陳香、醇厚","95-100",15,["中國"]],
+["月光白","雲南","白茶",22,"low","蜜香、大葉種","85-90",5,["中國"],["護喉"]],
+["老白茶","福建","白茶",20,"low","藥香棗香、陳年","95-100",20,["中國"],["護喉"]],
+["君山銀針","湖南","黃茶",25,"low","嫩香、三起三落","75-80",10,["中國"],["護喉"]],
+["蒙頂黃芽","四川","黃茶",25,"low","甜香、芽頭肥壯","80-85",10,["中國"],["護喉"]],
+["霍山黃芽","安徽","黃茶",25,"low","清香、雀舌形","80-85",10,["中國"]],
+["安溪鐵觀音","福建","烏龍茶",40,"med","蘭花香、觀音韻","95-100",30,["中國"]],
+["大紅袍","武夷","烏龍茶",45,"med","岩骨花香、焙火","95-100",50,["中國"]],
+["武夷肉桂","武夷","烏龍茶",45,"med","桂皮香、辛辣感","95-100",50,["中國"]],
+["武夷水仙","武夷","烏龍茶",42,"med","蘭花香、醇厚","95-100",40,["中國"]],
+["鳳凰單叢","廣東","烏龍茶",45,"med","蜜蘭香、多香型","95-100",40,["中國"]],
+["祁門紅茶","安徽","紅茶",50,"high","祁門香、蜂蜜玫瑰","90-95",100,["中國"]],
+["正山小種","武夷","紅茶",50,"high","松煙香、龍眼味","90-95",100,["中國"]],
+["金駿眉","武夷","紅茶",55,"high","蜜香花香、全芽","85-90",100,["中國"]],
+["滇紅","雲南","紅茶",55,"high","蜜糖香、金毫","90-95",100,["中國"]],
+["普洱熟茶","雲南","黑茶",30,"low","陳香棗香、醇滑","95-100",100,["中國"],["護喉"]],
+["普洱生茶","雲南","黑茶",45,"med","生青轉陳香","90-95",20,["中國"]],
+["小青柑","廣東","黑茶",28,"low","柑橘香、陳香","95-100",100,["中國"],["護喉"]],
+["六堡茶","廣西","黑茶",28,"low","檳榔香、陳香","95-100",100,["中國"],["護喉"]],
+["茉莉花茶","福建","花茶",30,"low","茉莉花香","85-90",0,["中國"]],
+["玫瑰花茶","中國","花茶",0,"zero","玫瑰花香、養顏","80-85",0,["中國"],["護喉","無咖啡因"]],
+["菊花茶","中國","花茶",0,"zero","菊花清香、清熱","85-90",0,["中國"],["護喉","無咖啡因"]],
+["凍頂烏龍","南投","烏龍茶",38,"med","焙火香、喉韻佳","90-95",35,["台灣"]],
+["阿里山高山茶","嘉義","烏龍茶",33,"med","清花香、高山韻","85-90",25,["台灣"]],
+["杉林溪高山茶","南投","烏龍茶",32,"med","杉木香、清爽","85-90",25,["台灣"]],
+["梨山高山茶","台中","烏龍茶",30,"med","果香清甜、細膩","85-90",20,["台灣"],["護喉"]],
+["東方美人","新竹","烏龍茶",35,"med","蜂蜜香、熟果香","85-90",70,["台灣"]],
+["金萱茶","台灣","烏龍茶",33,"med","奶香、清甜順口","85-90",25,["台灣"]],
+["四季春","台灣","烏龍茶",35,"med","梔子花香","85-90",20,["台灣"]],
+["文山包種","新北","烏龍茶",33,"med","清花香、淡雅","85-90",15,["台灣"]],
+["日月潭紅茶","南投","紅茶",50,"high","肉桂蜜香","90-95",100,["台灣"]],
+["蜜香紅茶","花蓮","紅茶",48,"high","蜜香、甜潤","85-90",100,["台灣"]],
+["人參烏龍","台灣","烏龍茶",30,"med","人參香、回甘","90-95",30,["台灣"],["護喉"]],
+["煎茶","日本","綠茶",40,"med","海苔香、鮮味","70-80",0,["日本"]],
+["深蒸煎茶","靜岡","綠茶",42,"med","濃厚、深綠","70-75",0,["日本"]],
+["玉露","宇治","綠茶",55,"high","濃厚甘甜","50-60",0,["日本"]],
+["抹茶","日本","綠茶",70,"high","濃厚海苔香","70-80",0,["日本"]],
+["焙茶","日本","綠茶",15,"low","焙炒香、堅果香","90-95",0,["日本"],["護喉"]],
+["玄米茶","日本","綠茶",20,"low","米香、清爽","80-85",0,["日本"],["護喉"]],
+["番茶","日本","綠茶",18,"low","樸實、日常","85-90",0,["日本"]],
+["阿薩姆紅茶","印度","紅茶",70,"high","濃厚麥芽香","90-95",100,["其他"]],
+["大吉嶺紅茶","印度","紅茶",50,"high","麝香葡萄、花香","85-90",85,["其他"]],
+["錫蘭紅茶","斯里蘭卡","紅茶",55,"high","清爽花香","90-95",100,["其他"]],
+["英式早餐茶","英國","紅茶",70,"high","濃厚、適合加奶","95-100",100,["其他"]],
+["伯爵茶","英國","紅茶",55,"high","佛手柑香","90-95",100,["其他"]],
+["摩洛哥薄荷茶","摩洛哥","綠茶",35,"med","薄荷清涼","85-90",0,["其他"]],
+["瑪黛茶","阿根廷","草本",95,"high","草本煙燻","70-80",0,["其他"]],
+["博士茶","南非","草本",0,"zero","蜂蜜香、溫和","90-95",0,["其他"],["護喉","無咖啡因"]],
+["蜜樹茶","南非","草本",0,"zero","蜂蜜甜香","90-95",0,["其他"],["護喉","無咖啡因"]],
+["洋甘菊茶","歐洲","草本",0,"zero","蘋果香、助眠","90-95",0,["其他"],["護喉","無咖啡因"]],
+["薄荷茶","歐洲","草本",0,"zero","清涼提神","85-90",0,["其他"],["護喉","無咖啡因"]],
+["薰衣草茶","歐洲","草本",0,"zero","花香、放鬆","90-95",0,["其他"],["護喉","無咖啡因"]],
+["薑茶","亞洲","草本",0,"zero","辛辣溫暖","95-100",0,["其他"],["護喉","無咖啡因"]],
+["枸杞菊花茶","中國","草本",0,"zero","清肝明目","85-90",0,["中國"],["護喉","無咖啡因"]],
+["羅漢果茶","中國","草本",0,"zero","清甜潤喉","90-95",0,["中國"],["護���","無咖啡因"]],
+["金銀花茶","中國","草本",0,"zero","清熱解毒","85-90",0,["中國"],["護喉","無咖啡因"]],
+["胖大海茶","中國","草本",0,"zero","潤喉開音","90-95",0,["中國"],["護喉","無咖啡因"]]
+];
+
+var regions=[["all","全部"],["中國","🇨🇳 中國"],["台灣","🇹🇼 台灣"],["日本","🇯🇵 日本"],["其他","🌏 其他"]];
+var types=[["all","全部"],["綠茶","🍃 綠茶"],["白茶","🤍 白茶"],["黃茶","💛 黃茶"],["烏龍茶","🧡 烏龍"],["紅茶","❤️ 紅茶"],["黑茶","🖤 黑茶"],["花茶","🌸 花茶"],["草本","🌿 草本"]];
+var features=[["all","全部"],["護喉","💬 護喉"],["無咖啡因","😴 無咖啡因"]];
+
+var filters={region:"all",type:"all",feature:"all"};
+var bc={"綠茶":"b-green","白茶":"b-white","黃茶":"b-yellow","烏龍茶":"b-oolong","紅茶":"b-red","黑茶":"b-black","草本":"b-herbal","花茶":"b-flower"};
+var cc={"high":"ch","med":"cm","low":"cl","zero":"cz"};
+
+var fermContent='<div class="info-box"><h4>🍃 什麼是茶葉發酵？</h4>茶葉中的多酚類物質在酶的作用下氧化，使顏色、香氣、滋味發生變化。<b>發酵程度越高，茶湯越深、滋味越醇厚。</b></div><div class="ferm-bar"></div><div class="ferm-labels"><span>不發酵 0%</span><span>輕發酵</span><span>半發酵</span><span>全發酵 100%</span></div><div class="ferm-card"><h3><span class="level ferm-0">0%</span>🍃 綠茶 - 不發酵</h3><p><b>製程：</b>採摘後立即殺青，保留最多茶多酚</p><p><b>特點：</b>茶湯淺綠、清香鮮爽</p><p><b>沖泡：</b>70-85°C</p><ul><li>代表：龍井、碧螺春、日本煎茶</li></ul></div><div class="ferm-card"><h3><span class="level ferm-0">5-20%</span>🤍 白茶/黃茶 - 微發酵</h3><p><b>製程：</b>萎凋+乾燥（白茶）/ 殺青+悶黃（黃茶）</p><p><b>特點：</b>毫香蜜韻、甜潤溫和</p><p><b>沖泡：</b>85-95°C</p><ul><li>代表：白毫銀針、君山銀針</li></ul></div><div class="ferm-card"><h3><span class="level ferm-50">15-70%</span>🧡 烏龍茶 - 半發酵</h3><p><b>製程：</b>萎凋、搖青、殺青，控制發酵程度</p><p><b>特點：</b>香氣豐富多變，兼具綠茶清香與紅茶醇厚</p><p><b>沖泡：</b>90-100°C</p><ul><li>輕發酵：高山茶、包種（花香）</li><li>中發酵：鐵觀音、大紅袍（果香）</li><li>重發酵：東方美人（蜜香）</li></ul></div><div class="ferm-card"><h3><span class="level ferm-100">80-100%</span>❤️ 紅茶 - 全發酵</h3><p><b>製程：</b>萎凋、揉捻、完全發酵、乾燥</p><p><b>特點：</b>紅湯紅葉、香甜醇厚</p><p><b>沖泡：</b>90-100°C，可加奶</p><ul><li>代表：祁門紅茶、阿薩姆、大吉嶺</li></ul></div><div class="ferm-card"><h3><span class="level ferm-100">後發酵</span>🖤 黑茶 - 後發酵</h3><p><b>製程：</b>渥堆（微生物發酵），越陳越香</p><p><b>特點：</b>陳香醇厚、溫和護胃</p><p><b>沖泡：</b>95-100°C，可煮飲</p><ul><li>代表：普洱熟茶、六堡茶</li></ul></div><div class="info-box">⚠️ <b>草本茶</b>（洋甘菊、薄荷等）不含茶葉，無咖啡因，不存在發酵問題。</div>';
+
+var brewContent='<div class="info-box"><h4>🌡 沖泡溫度指南</h4>不同茶類需要不同溫度，才能釋放最佳風味。</div><div class="ferm-card"><h3>🍃 綠茶、黃茶</h3><p><b>溫度：</b>70-85°C（水滾後放涼1-2分鐘）</p><p><b>時間：</b>1-2分鐘</p><p><b>原因：</b>高溫會破壞鮮味，使茶變苦澀</p></div><div class="ferm-card"><h3>🤍 白茶</h3><p><b>溫度：</b>85-95°C</p><p><b>時間：</b>2-3分鐘（老白茶可煮飲）</p></div><div class="ferm-card"><h3>🧡 烏龍茶</h3><p><b>溫度：</b>90-100°C（沸水）</p><p><b>時間：</b>30秒-1分鐘，可多次沖泡</p><p><b>技巧：</b>功夫���法，快進快出</p></div><div class="ferm-card"><h3>❤️ 紅茶</h3><p><b>溫度：</b>90-100°C</p><p><b>時間：</b>3-5分鐘</p><p><b>技巧：</b>可加奶、糖調飲</p></div><div class="ferm-card"><h3>🖤 黑茶（普洱）</h3><p><b>溫度：</b>95-100°C（沸水）</p><p><b>時間：</b>可煮飲，多次沖泡</p><p><b>技巧：</b>先洗茶，去除陳味</p></div><div class="ferm-card"><h3>🌿 草本茶</h3><p><b>溫度：</b>90-100°C</p><p><b>時間：</b>5-10分鐘（需較長時間釋放風味）</p></div>';
+
+var worldContent='<div class="grid"><div class="world-card"><h3>🇨🇳 中國</h3><p><b>浙江：</b>龍井、碧螺春<br><b>福建：</b>鐵觀音、大紅袍、白毫銀針<br><b>雲南：</b>普洱、滇紅<br><b>安徽：</b>黃山毛峰、祁門紅茶</p></div><div class="world-card"><h3>🇹🇼 台灣</h3><p><b>南投：</b>凍頂烏龍、日月潭紅茶<br><b>嘉義：</b>阿里山高山茶<br><b>新竹：</b>東方美人</p></div><div class="world-card"><h3>🇯🇵 日本</h3><p><b>宇治：</b>抹茶、玉露<br><b>靜岡：</b>煎茶<br><b>全國：</b>焙茶、玄米茶</p></div><div class="world-card"><h3>🇮🇳 印度</h3><p>阿薩姆紅茶<br>大吉嶺紅茶<br>Masala Chai</p></div><div class="world-card"><h3>🇱🇰 斯里蘭卡</h3><p>錫蘭紅茶（高/中/低地）</p></div><div class="world-card"><h3>🇬🇧 英國</h3><p>英式早餐茶<br>伯爵茶 Earl Grey</p></div><div class="world-card"><h3>🇲🇦 摩洛哥</h3><p>摩洛哥薄荷茶</p></div><div class="world-card"><h3>🇦🇷 阿根廷</h3><p>瑪黛茶 Yerba Mate</p></div><div class="world-card"><h3>🇿🇦 南非</h3><p>博士茶 Rooibos<br>蜜樹茶 Honeybush</p></div></div>';
+
+var cultureContent='<div class="culture"><div class="culture-h"><b>🇨🇳 中國功夫茶</b></div><div class="culture-b"><p><b>器具：</b>紫砂壺、蓋碗、公道杯</p><p><b>特點：</b>高溫快出、多次沖泡、聞香品韻</p></div></div><div class="culture"><div class="culture-h"><b>🇯🇵 日本茶道</b></div><div class="culture-b"><p><b>精神：</b>和、敬、清、寂</p><p><b>特點：</b>一期一會，完整美學禮儀</p></div></div><div class="culture"><div class="culture-h"><b>🇬🇧 英式下午茶</b></div><div class="culture-b"><p><b>搭配：</b>三層架（三明治、司康、甜點）</p><p><b>特點：</b>社交與優雅的象徵</p></div></div><div class="culture"><div class="culture-h"><b>🇲🇦 摩洛哥薄荷茶</b></div><div class="culture-b"><p><b>特點：</b>高舉茶壺拉出弧線</p><p><b>意義：</b>三杯代表人生階段</p></div></div><div class="culture"><div class="culture-h"><b>🇦🇷 瑪黛茶圈</b></div><div class="culture-b"><p><b>器具：</b>葫蘆壺 + bombilla 吸管</p><p><b>意義：</b>友誼與分享的象徵</p></div></div><div class="culture"><div class="culture-h"><b>🇹🇼 台灣茶藝</b></div><div class="culture-b"><p>融合功夫茶與在地創新<br>高山茶、茶藝館文化</p></div></div>';
+
+function card(d){
+var f=d[9]||[];
+var hasThroat=f.indexOf("護喉")>=0;
+var hasNoCaff=f.indexOf("無咖啡因")>=0||d[3]===0;
+var badges="";
+if(hasThroat)badges+="<span class='badge b-herbal'>💬 護喉</span>";
+if(hasNoCaff&&d[3]===0)badges+="<span class='badge b-nocaff'>😴 無咖啡因</span>";
+var fermText=d[7]===0?"不發酵":(d[7]===100?"全發酵":(d[7]+"%"));
+return "<div class='card' data-region='"+d[8][0]+"' data-type='"+d[2]+"' data-feature='"+(f.join(","))+"' data-name='"+d[0]+"' data-flavor='"+d[5]+"' data-place='"+d[1]+"'><h3>"+d[0]+"</h3><span class='badge "+bc[d[2]]+"'>"+d[2]+"</span><span class='badge b-region'>"+d[1]+"</span><span class='badge b-temp'>🌡 "+d[6]+"°C</span>"+badges+"<div class='info'><p><b>風味：</b>"+d[5]+"</p><p>☕ "+d[3]+"mg | 🍃 "+fermText+"</p><div class='cb'><div class='cf "+cc[d[4]]+"' style='width:"+Math.min(d[3],100)+"%'></div></div></div></div>";
+}
+
+function init(){
+document.getElementById("t1").textContent=D.length;
+document.getElementById("t2").textContent=D.filter(function(d){return d[3]===0;}).length;
+var rH="";for(var i=0;i<regions.length;i++){rH+="<span class='tag tag-region"+(i===0?" active":"")+"' data-val='"+regions[i][0]+"' onclick='setFilter(\"region\",\""+regions[i][0]+"\",this)'>"+regions[i][1]+"</span>";}
+document.getElementById("regionTags").innerHTML=rH;
+var tH="";for(var i=0;i<types.length;i++){tH+="<span class='tag tag-type"+(i===0?" active":"")+"' data-val='"+types[i][0]+"' onclick='setFilter(\"type\",\""+types[i][0]+"\",this)'>"+types[i][1]+"</span>";}
+document.getElementById("typeTags").innerHTML=tH;
+var fH="";for(var i=0;i<features.length;i++){fH+="<span class='tag tag-feature"+(i===0?" active":"")+"' data-val='"+features[i][0]+"' onclick='setFilter(\"feature\",\""+features[i][0]+"\",this)'>"+features[i][1]+"</span>";}
+document.getElementById("featureTags").innerHTML=fH;
+renderTea();
+document.getElementById("cultureContent").innerHTML=cultureContent;
+showRank("caff",document.querySelector(".sub-nav-btn"));
+showLearn("ferm",document.querySelector("#page-learn .sub-nav-btn"));
+}
+
+function renderTea(){
+var h="";var count=0;
+for(var i=0;i<D.length;i++){h+=card(D[i]);count++;}
+document.getElementById("teaGrid").innerHTML=h;
+document.getElementById("resultCount").textContent="顯示 "+count+" 種茶";
+}
+
+function showPage(id){
+var pages=document.querySelectorAll(".section");
+for(var i=0;i<pages.length;i++)pages[i].classList.remove("active");
+document.getElementById("page-"+id).classList.add("active");
+var btns=document.querySelectorAll(".main-nav-btn");
+for(var i=0;i<btns.length;i++)btns[i].classList.remove("active");
+event.target.classList.add("active");
+}
+
+function setFilter(type,val,el){
+filters[type]=val;
+var parent=el.parentElement;
+var tags=parent.querySelectorAll(".tag");
+for(var i=0;i<tags.length;i++)tags[i].classList.remove("active");
+el.classList.add("active");
+filterTea();
+}
+
+function filterTea(){
+var q=document.getElementById("s").value.toLowerCase();
+var cards=document.querySelectorAll("#teaGrid .card");
+var count=0;
+for(var i=0;i<cards.length;i++){
+var c=cards[i];
+var show=true;
+if(filters.region!=="all"&&c.dataset.region!==filters.region)show=false;
+if(filters.type!=="all"&&c.dataset.type!==filters.type)show=false;
+if(filters.feature!=="all"&&c.dataset.feature.indexOf(filters.feature)<0)show=false;
+if(q){
+var name=c.dataset.name.toLowerCase();
+var flavor=c.dataset.flavor.toLowerCase();
+var place=c.dataset.place.toLowerCase();
+if(name.indexOf(q)<0&&flavor.indexOf(q)<0&&place.indexOf(q)<0)show=false;
+}
+c.style.display=show?"":"none";
+if(show)count++;
+}
+document.getElementById("resultCount").textContent="顯示 "+count+" 種茶";
+}
+
+function showRank(type,el){
+var btns=el.parentElement.querySelectorAll(".sub-nav-btn");
+for(var i=0;i<btns.length;i++)btns[i].classList.remove("active");
+el.classList.add("active");
+var h="";
+if(type==="caff"){
+var sorted=D.slice().sort(function(a,b){return b[3]-a[3];});
+for(var i=0;i<sorted.length;i++){
+var rnC="rn";if(i===0)rnC="rn rn-gold";else if(i===1)rnC="rn rn-silver";else if(i===2)rnC="rn rn-bronze";
+h+="<div class='rank'><div class='"+rnC+"'>"+(i+1)+"</div><div class='ri'><b>"+sorted[i][0]+"</b><br><small>"+sorted[i][1]+" | "+sorted[i][2]+"</small></div><div class='rm'>"+sorted[i][3]+"mg</div></div>";
+}
+}else if(type==="throat"){
+var throat=D.filter(function(d){return d[9]&&d[9].indexOf("護喉")>=0;});
+throat.sort(function(a,b){return a[3]-b[3];});
+h="<div class='info-box'>💬 護喉茶按咖啡因由低到高排序（無咖啡因優先）</div>";
+for(var i=0;i<throat.length;i++){
+var t=throat[i];var rnC="rn";if(i===0)rnC="rn rn-gold";else if(i===1)rnC="rn rn-silver";else if(i===2)rnC="rn rn-bronze";
+var ncB=t[3]===0?"<span class='badge b-nocaff'>😴 無咖啡因</span>":"";
+h+="<div class='rank'><div class='"+rnC+"'>"+(i+1)+"</div><div class='ri'><b>"+t[0]+"</b> "+ncB+"<br><small>"+t[5]+"</small></div><div class='rm'>"+t[3]+"mg</div></div>";
+}
+}else if(type==="ferm"){
+var sorted=D.slice().sort(function(a,b){return a[7]-b[7];});
+h="<div class='info-box'>🍃 按發酵程度由低到高排序</div>";
+for(var i=0;i<sorted.length;i++){
+var t=sorted[i];var rnC="rn";
+h+="<div class='rank'><div class='"+rnC+"'>"+(i+1)+"</div><div class='ri'><b>"+t[0]+"</b><br><small>"+t[2]+" | "+t[1]+"</small></div><div class='rm'>"+(t[7]===0?"不發酵":(t[7]===100?"全發酵":t[7]+"%"))+"</div></div>";
+}
+}
+document.getElementById("rankContent").innerHTML=h;
+}
+
+function showLearn(type,el){
+var btns=el.parentElement.querySelectorAll(".sub-nav-btn");
+for(var i=0;i<btns.length;i++)btns[i].classList.remove("active");
+el.classList.add("active");
+var content="";
+if(type==="ferm")content=fermContent;
+else if(type==="brew")content=brewContent;
+else if(type==="world")content=worldContent;
+document.getElementById("learnContent").innerHTML=content;
+}
+
+init();
+</script>
+
+</body></html>
